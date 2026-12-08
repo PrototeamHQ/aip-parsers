@@ -168,6 +168,26 @@ pnpm check   # typecheck, test, build
 pnpm size
 ```
 
+## Releases
+
+Pull request titles follow [Conventional Commits](https://www.conventionalcommits.org), such as `fix: ...`,
+`feat: ...` or `feat!: ...` for a breaking change, as `.github/workflows/pr-title.yml` checks: a pull request lands
+squash-merged under its title with each commit's message as a `* ` item of the body, or, with a single commit, under
+that commit's message, which then follows Conventional Commits too. Every push to `main` that holds a fix, feature or
+breaking change since the last release is released by `.github/workflows/release.yml`: once the checks pass, it computes
+the next version with `scripts/release/main.mjs` (a breaking change bumps the major, a feature the minor, a fix the
+patch), creates the tag `vX.Y.Z`, creates the GitHub release and publishes the package to npm at that version through
+trusted publishing, with provenance and no npm token. The version in `package.json` is set in the runner only. Running
+it by hand with an existing tag, for example `gh workflow run release.yml --ref main -f tag=v1.2.3`, publishes that tag
+again, skipping a version npm already has.
+
+The next version and the release script's tests:
+
+```sh
+npm ci --prefix scripts/release
+node scripts/release/main.mjs && node --test scripts/release/*.test.mjs
+```
+
 Built with Claude Code; the code has not yet been extensively reviewed by humans.
 
 Licensed under Apache-2.0.
